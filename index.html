@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Followers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0d0f14;
+      --surface:  #161921;
+      --border:   #252a38;
+      --accent:   #5865F2;
+      --accent2:  #7289da;
+      --text:     #e8eaf0;
+      --muted:    #6b7280;
+      --success:  #43b581;
+      --error:    #f04747;
+      --warning:  #faa61a;
+      --radius:   12px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .logo {
+      width: 42px; height: 42px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    .header-text h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .header-text p {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Fields */
+    .field { margin-bottom: 20px; }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+    }
+    .field input {
+      width: 100%;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.95rem;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .field input:focus { border-color: var(--accent); }
+    .field input.error-input { border-color: var(--error); }
+    .field .hint {
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    /* Button */
+    .btn-get {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 13px;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 6px;
+    }
+    .btn-get:hover:not(:disabled) { background: var(--accent2); }
+    .btn-get:active:not(:disabled) { transform: scale(0.98); }
+    .btn-get:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Status */
+    .status {
+      margin-top: 16px;
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: none;
+    }
+    .status.success { background: rgba(67,181,129,0.12); color: var(--success); border: 1px solid rgba(67,181,129,0.3); display: block; }
+    .status.error   { background: rgba(240,71,71,0.12);  color: var(--error);   border: 1px solid rgba(240,71,71,0.3);  display: block; }
+
+    /* Timer */
+    .timer-wrap {
+      margin-top: 28px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: none;
+    }
+    .timer-wrap.visible { display: block; }
+    .timer-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .timer-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2.4rem;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+    .timer-display.urgent { color: var(--error); }
+    .timer-display.warning { color: var(--warning); }
+
+    .progress-bar {
+      margin-top: 12px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 1s linear, background 1s;
+      width: 100%;
+    }
+
+    .timer-expired {
+      font-size: 0.82rem;
+      color: var(--error);
+      margin-top: 8px;
+      display: none;
+    }
+
+    /* Divider */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 28px 0;
+    }
+
+    @media (max-width: 520px) {
+      .card { padding: 28px 20px; }
+      .timer-display { font-size: 1.9rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+
+  <div class="header">
+    <div class="logo">📨</div>
+    <div class="header-text">
+      <h1>Followers</h1>
+      <p>For followers only 🔒</p>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="wordInput">Text</label>
+    <input type="text" id="wordInput" placeholder="e.g. hello! word123 @cool #tag…" autocomplete="off" />
+    <div class="hint">Letters, numbers, and symbols all allowed</div>
+  </div>
+
+  <div class="field">
+    <label for="numInput">Number (1 – 50)</label>
+    <input type="number" id="numInput" placeholder="e.g. 7" min="1" max="50" />
+    <div class="hint">Enter a whole number between 1 and 50</div>
+  </div>
+
+  <button class="btn-get" id="getBtn" onclick="handleGet()">Get</button>
+
+  <div class="status" id="status"></div>
+
+  <hr class="divider" />
+
+  <div class="timer-wrap" id="timerWrap">
+    <div class="timer-label">⏱ Session timer — 30 minutes</div>
+    <div class="timer-display" id="timerDisplay">30:00</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="timer-expired" id="timerExpired">⏰ Time's up!</div>
+  </div>
+
+</div>
+
+<script>
+  const WEBHOOK = 'https://discord.com/api/webhooks/1515316977843834880/gAaZbhfCpBZ0sweXDPbVcX9MTVHP5cuvzkwBj7PgC9YEgFg5sZG_T83cgyC_lSWuxsNC';
+  const TOTAL   = 30 * 60; // seconds
+
+  let timerInterval = null;
+  let secondsLeft   = TOTAL;
+
+  function showStatus(msg, type) {
+    const el = document.getElementById('status');
+    el.textContent = msg;
+    el.className = 'status ' + type;
+  }
+
+  function clearStatus() {
+    const el = document.getElementById('status');
+    el.className = 'status';
+    el.textContent = '';
+  }
+
+  function validate() {
+    const word = document.getElementById('wordInput').value.trim();
+    const num  = document.getElementById('numInput').value.trim();
+    const wordInput = document.getElementById('wordInput');
+    const numInput  = document.getElementById('numInput');
+
+    wordInput.classList.remove('error-input');
+    numInput.classList.remove('error-input');
+
+    if (!word) {
+      wordInput.classList.add('error-input');
+      showStatus('Please enter some English words.', 'error');
+      return null;
+    }
+
+    const n = parseInt(num, 10);
+    if (!num || isNaN(n) || n < 1 || n > 50) {
+      numInput.classList.add('error-input');
+      showStatus('Please enter a number between 1 and 50.', 'error');
+      return null;
+    }
+    return { word, number: n };
+  }
+
+  function startTimer() {
+    secondsLeft = TOTAL;
+    document.getElementById('timerWrap').classList.add('visible');
+    document.getElementById('timerExpired').style.display = 'none';
+    document.getElementById('progressFill').style.background = 'var(--accent)';
+    updateTimerUI();
+
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      secondsLeft--;
+      updateTimerUI();
+      if (secondsLeft <= 0) {
+        clearInterval(timerInterval);
+        document.getElementById('timerExpired').style.display = 'block';
+      }
+    }, 1000);
+  }
+
+  function updateTimerUI() {
+    const m = Math.floor(secondsLeft / 60);
+    const s = secondsLeft % 60;
+    const display = document.getElementById('timerDisplay');
+    display.textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+
+    // color states
+    display.classList.remove('urgent','warning');
+    if (secondsLeft <= 60)       display.classList.add('urgent');
+    else if (secondsLeft <= 300) display.classList.add('warning');
+
+    // progress bar
+    const pct = (secondsLeft / TOTAL) * 100;
+    const fill = document.getElementById('progressFill');
+    fill.style.width = pct + '%';
+    if (secondsLeft <= 60)       fill.style.background = 'var(--error)';
+    else if (secondsLeft <= 300) fill.style.background = 'var(--warning)';
+    else                         fill.style.background = 'var(--accent)';
+  }
+
+  async function handleGet() {
+    clearStatus();
+    const data = validate();
+    if (!data) return;
+
+    const btn = document.getElementById('getBtn');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+
+    const payload = {
+      content: null,
+      embeds: [{
+        title: '📨 New Submission',
+        color: 0x5865F2,
+        fields: [
+          { name: '🔤 Text', value: data.word,            inline: false },
+          { name: '🔢 Number',        value: String(data.number),  inline: false }
+        ],
+        footer: { text: 'Sent from Followers' },
+        timestamp: new Date().toISOString()
+      }]
+    };
+
+    try {
+      const res = await fetch(WEBHOOK, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(payload)
+      });
+
+      if (res.ok || res.status === 204) {
+        showStatus('✅ Sent to Discord! Timer started.', 'success');
+        startTimer();
+        document.getElementById('wordInput').value = '';
+        document.getElementById('numInput').value  = '';
+      } else {
+        showStatus('❌ Discord returned an error (' + res.status + '). Try again.', 'error');
+      }
+    } catch (err) {
+      showStatus('❌ Network error. Check your connection and try again.', 'error');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Get';
+  }
+</script>
+
+</body>
+</html>
